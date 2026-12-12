@@ -54,6 +54,29 @@ Build scripts for SONiC images targeting Larch Networks / Marvell Prestera platf
   --other_build_options "SONIC_BUILD_JOBS=8"
 ```
 
+**ARM64 hardware build, SONiC 202611 (Marvell Prestera):**
+
+The 202611 patch set lives on the `202611` branch of this repository (`files/202611`); use the
+patch script from that branch. It is upstream `202611` plus the Larch arm64 platforms
+(same content as sonic-net/sonic-buildimage PR #30712) plus the stock Marvell SAI
+(`mrvllibsai_1.18.1-11`, resolved by `platform/marvell-prestera/sai.mk`). The Marvell SAI is built
+against the SAI 1.18 headers, so the sairedis submodule is pinned back to the 1.18 headers
+(`0004`, upstream issue sonic-net/sonic-buildimage#30704); drop that patch once Marvell publishes a
+SAI built against 1.19.
+
+```bash
+./sonic_build_script.sh -b 202611 -p marvell-prestera -a arm64 \
+  -c f972e80debca1650cba1e878c4a3616bcfb0fcdd \
+  --patch_script https://github.com/larch-sonic/sonic-scripts/raw/refs/heads/202611/larch_sonic_patch_script.sh
+```
+
+Covered platforms (15, `device/larch/arm64-larch_*`): canisminor, cn9130-eps6800-r0, ln1524g4mg-6xgf,
+ln1524g-4xgf-v6, ln3516xgf-4z, ln3524xgf-6z-v1, ln3548xgf-6z-v1, ln3548xgf-6z-v5, ln3604g, ln3612y2zt,
+ln3804gf-4xgf, ln3804gf-8xgf, ln3824g, ln4332z-v1, ln4348y-8z-v1.
+Not in this set: x86 boards, larch-sim, Teralynx, the PDDF boards (ln3848g, ln4332z1-l), the development
+boards (cn9130-dm8218f, cn9131-ext-98cx), the Larch SAI and the Larch kernel DTS/eMMC patches.
+Port aliases follow the upstream `etpN` convention (the 202511 set uses the old `*GigE` names).
+
 **ARM64 hardware build, SONiC 202411 (Marvell Prestera):**
 
 The 202411 patch set lives on the `202411` branch of this repository; use the

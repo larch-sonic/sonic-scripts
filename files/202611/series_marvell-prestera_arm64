@@ -1,0 +1,7 @@
+# Larch Networks community patch set for upstream sonic-net/sonic-buildimage 202611.
+# Marvell SAI: the stock mrvllibsai 1.18.1-x from sonic-marvell-binaries (platform/marvell-prestera/sai.mk), no Larch SAI.
+0001-Add-Larch-arm64-platforms.patch|sonic-buildimage
+0003-Enable-ospf-and-isis-traps-by-default.patch|sonic-buildimage
+0002-Add-ingress-filtering-to-bridge-port-creation-swss.patch|src/sonic-swss
+# Stopgap for https://github.com/sonic-net/sonic-buildimage/issues/30704 (Marvell SAI is built against the SAI 1.18 headers)
+0004-sairedis-use-SAI-1.18-headers-for-Marvell-SAI.patch|src/sonic-sairedis

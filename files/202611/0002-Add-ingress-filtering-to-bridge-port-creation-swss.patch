@@ -1,0 +1,32 @@
+From c5aea4fc05eb5ffae21f09730572564962cc52b3 Mon Sep 17 00:00:00 2001
+From: Kostiantyn Buravchenko <kburavchenko@larch-networks.com>
+Date: Sat, 12 Dec 2026 20:37:42 +0200
+Subject: [PATCH] Enable ingress filtering on bridge port creation
+
+Set SAI_BRIDGE_PORT_ATTR_INGRESS_FILTERING = true when a bridge port is
+created in PortsOrch::addBridgePort.
+
+Signed-off-by: Kostiantyn Buravchenko <kburavchenko@larch-networks.com>
+---
+ orchagent/portsorch.cpp | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/orchagent/portsorch.cpp b/orchagent/portsorch.cpp
+index f4f4bc87..944f1ad9 100644
+--- a/orchagent/portsorch.cpp
++++ b/orchagent/portsorch.cpp
+@@ -7464,6 +7464,11 @@ bool PortsOrch::addBridgePort(Port &port)
+     attr.value.s32 = port.m_learn_mode;
+     attrs.push_back(attr);
+ 
++    /* Enable ingress VLAN filtering on bridge port */
++    attr.id = SAI_BRIDGE_PORT_ATTR_INGRESS_FILTERING;
++    attr.value.booldata = true;
++    attrs.push_back(attr);
++
+     sai_status_t status = sai_bridge_api->create_bridge_port(&port.m_bridge_port_id, gSwitchId, (uint32_t)attrs.size(), attrs.data());
+     if (status != SAI_STATUS_SUCCESS)
+     {
+-- 
+2.34.1
+
