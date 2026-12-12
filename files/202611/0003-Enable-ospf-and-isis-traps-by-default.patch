@@ -1,0 +1,38 @@
+From 871f3c953cad0851b5f63382dcc3be7a9a2c650d Mon Sep 17 00:00:00 2001
+From: Kostiantyn Buravchenko <kburavchenko@larch-networks.com>
+Date: Sat, 12 Dec 2026 20:37:42 +0200
+Subject: [PATCH] Trap OSPF, OSPFv3 and IS-IS to the CPU by default
+
+Add ospf/ospfv6 and isis CoPP traps (always enabled) to the default
+CoPP configuration so that routing protocol adjacencies come up on
+Larch platforms without extra configuration.
+
+Signed-off-by: Kostiantyn Buravchenko <kburavchenko@larch-networks.com>
+---
+ files/image_config/copp/copp_cfg.j2 | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/files/image_config/copp/copp_cfg.j2 b/files/image_config/copp/copp_cfg.j2
+index d2412e279..a756a89ed 100755
+--- a/files/image_config/copp/copp_cfg.j2
++++ b/files/image_config/copp/copp_cfg.j2
+@@ -109,6 +109,16 @@
+ 		    "trap_ids": "bgp,bgpv6",
+ 		    "trap_group": "queue4_group1"
+ 	    },
++		"ospf": {
++            "trap_ids": "ospf,ospfv6",
++            "trap_group": "queue4_group1",
++            "always_enabled": "true"
++        },
++        "isis": {
++            "trap_ids": "isis",
++            "trap_group": "queue4_group1",
++            "always_enabled": "true"
++        },
+ 	    "lacp": {
+ 		    "trap_ids": "lacp",
+ 		    "trap_group": "queue4_group1",
+-- 
+2.34.1
+

@@ -1,0 +1,76 @@
+From 70b97f4a311c86a0845e4ebb3f26f64b87fab2c8 Mon Sep 17 00:00:00 2001
+From: Kostiantyn Buravchenko <kburavchenko@larch-networks.com>
+Date: Sat, 12 Dec 2026 20:37:50 +0200
+Subject: [PATCH] Build against the SAI 1.18 headers for the Marvell Prestera
+ SAI binary
+
+Stopgap for https://github.com/sonic-net/sonic-buildimage/issues/30704.
+The published Marvell mrvllibsai (1.18.1-x) is built against the SAI 1.18
+headers; with the SAI 1.19.2 headers sai_attribute_t grows from 48 to 64
+bytes (sai_fw_list_t) and the library misreads every create_switch()
+attribute list after the first one.
+
+Point the SAI submodule back to 6dd73819 (v1.18.0, the pin before
+sonic-sairedis #2152), drop the three notification initializers added by
+that change and the FW_LIST unit test special cases.
+
+Signed-off-by: Kostiantyn Buravchenko <kburavchenko@larch-networks.com>
+---
+ SAI                                | 2 +-
+ syncd/SwitchNotifications.h        | 3 ---
+ unittest/meta/TestSaiSerialize.cpp | 7 -------
+ 3 files changed, 1 insertion(+), 11 deletions(-)
+
+diff --git a/SAI b/SAI
+index 5664fda1..6dd73819 160000
+--- a/SAI
++++ b/SAI
+@@ -1 +1 @@
+-Subproject commit 5664fda1e55bc7d3ce95505c04b59e32f6d8c3a1
++Subproject commit 6dd738196ebb267be458eed0a00b687568455914
+diff --git a/syncd/SwitchNotifications.h b/syncd/SwitchNotifications.h
+index a35247dd..4a0fc74d 100644
+--- a/syncd/SwitchNotifications.h
++++ b/syncd/SwitchNotifications.h
+@@ -170,13 +170,10 @@ namespace syncd
+                             .on_switch_macsec_post_status = &Slot<context>::onSwitchMacsecPostStatus,
+                             .on_switch_ipsec_post_status = &Slot<context>::onSwitchIpsecPostStatus,
+                             .on_next_hop_group_hw_protection_switchover = nullptr,
+-                            .on_tam_event_learn = nullptr,
+-                            .on_bridge_port_hw_protection_switchover = nullptr,
+                             .on_ha_set_event = &Slot<context>::onHaSetEvent,
+                             .on_ha_scope_event = &Slot<context>::onHaScopeEvent,
+                             .on_flow_bulk_get_session_event = &Slot<context>::onFlowBulkGetSessionEvent,
+                             .on_ocs_port_state_change = nullptr,
+-                            .on_pon_state_change = nullptr,
+                             }) { }
+ 
+                 virtual ~Slot() {}
+diff --git a/unittest/meta/TestSaiSerialize.cpp b/unittest/meta/TestSaiSerialize.cpp
+index 63c5ae77..a3618135 100644
+--- a/unittest/meta/TestSaiSerialize.cpp
++++ b/unittest/meta/TestSaiSerialize.cpp
+@@ -41,12 +41,6 @@ TEST(SaiSerialize, transfer_attributes)
+     {
+         auto meta = sai_metadata_attr_sorted_by_id_name[idx];
+ 
+-        // values that currently don't have transfer methods
+-        if (meta->attrvaluetype == SAI_ATTR_VALUE_TYPE_FW_LIST)
+-        {
+-            continue;
+-        }
+-
+         src.id = meta->attrid;
+         dst.id = meta->attrid;
+ 
+@@ -385,7 +379,6 @@ TEST(SaiSerialize, sai_serialize_attr_value)
+             case SAI_ATTR_VALUE_TYPE_PRBS_PER_LANE_RX_STATE_LIST:
+             case SAI_ATTR_VALUE_TYPE_PRBS_BIT_ERROR_RATE:
+             case SAI_ATTR_VALUE_TYPE_PRBS_PER_LANE_BIT_ERROR_RATE_LIST:
+-            case SAI_ATTR_VALUE_TYPE_FW_LIST:
+                 continue;
+ 
+             default:
+-- 
+2.34.1
+

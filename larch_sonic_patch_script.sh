@@ -20,7 +20,7 @@ CUR_DIR=$(basename `pwd`)
 LOG_FILE=patches_result.log
 FULL_PATH=`pwd`
 err_cnt=0
-SAI_COMMIT="v1.17.4"
+SAI_COMMIT="6dd738196ebb267be458eed0a00b687568455914"   # SAI v1.18.0 headers, see files/202611/0004
 
 # VERIFY_PATCHES=Y may be selected by MRVL sonic_build_script.sh
 if [[ "$DEVEL" == "" || "$VERIFY_PATCHES" == "Y" ]]; then
